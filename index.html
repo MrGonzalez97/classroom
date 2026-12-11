@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-UY"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tu primera clase en secundaria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f2;color:#182f31;font:17px/1.5 "Source Sans 3",system-ui,sans-serif}main{max-width:790px;margin:auto;padding:32px 16px 60px}header,fieldset{background:white;border:1px solid #bccdcc;border-radius:12px;padding:20px 24px;margin:0 0 20px}header{border-top:7px solid #14766e}h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:8px 0 16px}h2{margin:32px 0 16px;font-size:22px}legend{font-weight:700;background:white;padding:2px 8px;border-radius:6px}label{display:block;padding:5px 0}input{font:inherit;accent-color:#087069}input[type=text]{width:100%;padding:9px;border:1px solid #708788;border-radius:5px}button{font:inherit;font-weight:700;color:white;background:#08675e;border:0;padding:13px 22px;border-radius:8px;cursor:pointer}small{color:#375553}p{margin:8px 0}
+</style><main><header><h1>Tu primera clase en secundaria</h1><p>¿Qué te gusta hacer? ¿Qué te gustaría crear? Tus respuestas me van a ayudar a preparar nuestras clases. Podés elegir algo aunque nunca lo hayas probado.</p><p>Matías</p></header><form id="survey"><h2>Un poco sobre vos</h2><fieldset><legend>1. ¿Cómo te gusta que te digan?</legend><label>Escribí tu nombre o apodo.<input name="nombre" type="text" required maxlength="80"></label></fieldset><div id="items"></div><p>Descarga las respuestas, entra a <a href="https://gmail.com" target="_blank" rel="noopener">Gmail.com</a> y envía el archivo al mail del profesor: <strong>Matias.gonzalez@colegiocervantes.edu.uy</strong><br>Asunto: <strong>Formulario 7mo.</strong></p><button>Descargar mis respuestas</button><p role="status" id="status"></p></form></main>
+<script>
+const questions = [
+['¿Qué disfrutás hacer en tu tiempo libre?', ['Hacer deporte o bailar','Dibujar o diseñar','Escuchar o hacer música','Jugar a videojuegos','Leer o inventar historias','Construir o arreglar cosas','Pasar tiempo con amigos'],true,true],
+['¿Cuáles son tus juegos favoritos?', ['Minecraft','Roblox','FIFA','Fortnite','Brawl Stars','Among Us','Agar.io','Prefiero los juegos de mesa o de cartas','No tengo un favorito'],true,true],
+['Cuando jugás desde el navegador, ¿qué páginas elegís?', ['Poki','CrazyGames','MakeitMeme','SmashKarts','Juegos de Scratch','No recuerdo el nombre','Suelo jugar en una app o consola','No suelo jugar'],true,true],
+['¿Cómo te sentís al pensar en empezar secundaria?', ['Me entusiasma','Me da curiosidad','Me da un poco de nervios','Siento varias cosas a la vez','Todavía no lo tengo claro'],false,true],
+['¿Cómo te sentís cuando presentás una idea a la clase?', ['Me gusta tomar la palabra','No me gusta mucho presentar frente al grupo','Me cuesta explicar mis ideas en voz alta','Me gusta si puedo prepararme antes','Me animo más si presento con alguien','Prefiero compartirla con un grupo chico','Prefiero mostrarla por escrito, con imágenes o en un video'],false,true],
+['¿Cómo te llevás con la programación?', ['Ya programé y me gustaría seguir','Ya programé y todavía estoy viendo si me gusta','No me gusta mucho programar','Me interesa, aunque todavía no me sale muy bien','Nunca programé y me da curiosidad','Por ahora prefiero otras actividades'],false,true],
+['¿Cuáles de estas actividades te gustaría hacer este año?', ['Diseñar un póster en Canva','Diseñar una presentación con imágenes y diapositivas','Crear un objeto en 3D con Tinkercad','Programar un videojuego','Crear una aplicación para el celular','Inventar un juego para dos con una micro:bit','Crear videos en Canva','Crear un juego de preguntas en Kahoot','¡Olimpiadas!','Programar una placa micro:bit para que responda al movimiento','Hacer que un robot siga instrucciones','Crear una encuesta con formularios','Usar Excel para convertir las respuestas en un gráfico','Todavía no sé cuál elegir'],true,true],
+['¿Con qué proyectos te gustaría empezar?', ['Inventar un nivel de mi propio videojuego','Programar un juego de carreras para dos en Scratch','Crear una aplicación de preguntas y respuestas','Diseñar un contador de pasos con la micro:bit','Crear videos en Canva','Crear un juego de preguntas en Kahoot','¡Olimpiadas!','Diseñar en 3D un espacio nuevo para el colegio','Crear un dado que funcione al agitar la micro:bit','Programar un robot para recorrer un circuito','Diseñar un póster o una presentación sobre mi tema favorito','Encuestar al grupo y descubrir qué tenemos en común'],true,true]
+];
+const form=document.querySelector('form');
+questions.forEach(([title,choices,multiple,other],i)=>{
+ const box=document.createElement('fieldset'), legend=document.createElement('legend');
+ legend.textContent=(i+2)+'. '+title;box.append(legend);
+ const hint=document.createElement('small');hint.textContent=multiple?'Podés marcar varias opciones.':'Elegí una opción.';box.append(hint);
+ const key='q'+i;
+ for(const value of choices.concat(other?['Otra respuesta']:[])){
+  const label=document.createElement('label'), input=document.createElement('input');
+  input.type=multiple?'checkbox':'radio';input.name=key;input.value=value;
+  label.append(input,' '+value);box.append(label);
+  if(value==='Otra respuesta'){
+   const field=document.createElement('input');field.type='text';field.maxLength=180;field.name=key+'extra';field.hidden=true;field.setAttribute('aria-label','Tu otra respuesta para '+title);box.append(field);
+   box.addEventListener('change',()=>{field.hidden=!input.checked;field.required=input.checked;});
+  }
+ }
+ document.querySelector('#items').append(box);
+});
+form.addEventListener('submit',event=>{
+ event.preventDefault();const data=new FormData(form),name=data.get('nombre').trim();
+ if(!name){form.elements.nombre.focus();return;}
+ const rows=questions.map(([title],i)=>{const key='q'+i;const values=data.getAll(key).map(v=>v==='Otra respuesta'?data.get(key+'extra'):v);return title+'\n'+(values.join(' · ')||'Sin respuesta');});
+ const url=URL.createObjectURL(new Blob(['Mi primera clase en secundaria\n\nMe gusta que me digan: '+name+'\n\n'+rows.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='Bienvenida_'+name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.querySelector('#status').textContent='Tu archivo está listo para adjuntarlo al correo.';
+});
+</script></html>
